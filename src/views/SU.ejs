@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Search · Share-It</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #060810;
+    --surface: #0b0e1a;
+    --card:    #0f1422;
+    --border:  #1a2138;
+    --accent:  #4f8ef7;
+    --green:   #3dd68c;
+    --text:    #dde1f5;
+    --muted:   #4e5a7a;
+    --subtle:  #111828;
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh; min-height: 100dvh;
+    padding: 24px 16px 48px;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content:''; position:fixed; top:-140px; right:-100px;
+    width:400px; height:400px;
+    background: radial-gradient(circle, rgba(79,142,247,.07), transparent 65%);
+    pointer-events:none; z-index:0;
+  }
+
+  .layout { max-width:540px; margin:0 auto; position:relative; z-index:1; }
+
+  .nav { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+
+  .back-btn {
+    display:flex; align-items:center; gap:6px;
+    background:var(--surface); border:1px solid var(--border);
+    color:var(--muted); padding:8px 14px; border-radius:9px;
+    font-size:13px; text-decoration:none;
+    transition:color .2s, border-color .2s; white-space:nowrap; flex-shrink:0;
+  }
+  .back-btn:hover  { color:var(--text); border-color:var(--accent); }
+  .back-btn:active { background:var(--card); }
+
+  .page-title {
+    font-family:'Syne',sans-serif; font-size:18px; font-weight:800;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+
+  .count-pill {
+    margin-left:auto; flex-shrink:0;
+    font-size:11px; font-weight:600;
+    padding:3px 10px; border-radius:20px;
+    background:var(--surface); border:1px solid var(--border); color:var(--muted);
+  }
+  .count-pill.has-results {
+    background:rgba(79,142,247,.1);
+    border-color:rgba(79,142,247,.25); color:var(--accent);
+  }
+
+  .search-bar { display:flex; gap:8px; margin-bottom:18px; }
+
+  .search-input-wrap { flex:1; position:relative; min-width:0; }
+  .search-input-wrap svg {
+    position:absolute; left:13px; top:50%; transform:translateY(-50%);
+    width:15px; height:15px; pointer-events:none;
+  }
+
+  .search-bar input {
+    width:100%; background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:11px 14px 11px 36px;
+    color:var(--text); font-family:'DM Sans',sans-serif;
+    font-size:max(14px,16px); outline:none; transition:border-color .2s;
+  }
+  .search-bar input::placeholder { color:var(--muted); }
+  .search-bar input:focus { border-color:var(--accent); }
+
+  .search-bar button {
+    background:linear-gradient(135deg,var(--accent),#6b5bfc);
+    border:none; border-radius:10px; padding:0 18px; color:#fff;
+    font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500;
+    cursor:pointer; transition:opacity .2s; flex-shrink:0;
+  }
+  .search-bar button:hover  { opacity:.85; }
+  .search-bar button:active { opacity:.7; }
+
+  .results-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:14px; overflow:hidden;
+  }
+
+  .result-item {
+    display:flex; align-items:center; gap:12px;
+    padding:13px 16px; border-bottom:1px solid var(--border);
+    animation:fadeUp .25s ease both; transition:background .15s;
+  }
+  .result-item:last-child { border-bottom:none; }
+  @media (hover:hover) { .result-item:hover { background:var(--subtle); } }
+  .result-item:active { background:var(--subtle); }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(8px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .result-avatar {
+    width:40px; height:40px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:#fff;
+    background:linear-gradient(135deg,#5b4fff,#4f8ef7); overflow:hidden;
+  }
+  .result-avatar img {
+    width:100%; height:100%; border-radius:50%; object-fit:cover; display:block;
+  }
+
+  .result-info { flex:1; min-width:0; }
+  .result-name {
+    font-size:14px; font-weight:500; color:var(--text);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:2px;
+  }
+  .result-email {
+    font-size:12px; color:var(--muted);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+
+  .add-btn {
+    display:flex; align-items:center; gap:5px;
+    background:rgba(61,214,140,.1); color:var(--green);
+    border:1px solid rgba(61,214,140,.22); padding:6px 14px;
+    border-radius:8px; font-size:12px; font-weight:500;
+    font-family:'DM Sans',sans-serif; text-decoration:none;
+    white-space:nowrap; flex-shrink:0; transition:background .2s;
+  }
+  .add-btn:hover  { background:rgba(61,214,140,.2); }
+  .add-btn:active { background:rgba(61,214,140,.28); }
+
+  .friend-pill {
+    display:flex; align-items:center; gap:5px;
+    background:rgba(61,214,140,.06); color:#2e7d55;
+    border:1px solid rgba(61,214,140,.15); padding:6px 14px;
+    border-radius:8px; font-size:12px; font-weight:500;
+    font-family:'DM Sans',sans-serif;
+    white-space:nowrap; flex-shrink:0; cursor:default;
+  }
+
+  .pending-pill {
+    display:flex; align-items:center; gap:5px;
+    background:rgba(79,142,247,.07); color:#3a5a8a;
+    border:1px solid rgba(79,142,247,.18); padding:6px 14px;
+    border-radius:8px; font-size:12px; font-weight:500;
+    font-family:'DM Sans',sans-serif;
+    white-space:nowrap; flex-shrink:0; cursor:default;
+  }
+
+  .empty-state {
+    padding:48px 20px; text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+  }
+  .empty-icon {
+    width:54px; height:54px; border-radius:50%;
+    background:var(--surface); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; margin-bottom:4px;
+  }
+  .empty-state h3 { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; color:var(--text); }
+  .empty-state p  { font-size:13px; color:var(--muted); max-width:220px; line-height:1.6; }
+
+  @media (min-width:480px) {
+    body { padding:32px 24px 56px; }
+    .result-item { padding:14px 20px; gap:14px; }
+    .result-avatar { width:44px; height:44px; font-size:16px; }
+    .result-name { font-size:15px; }
+    .add-btn, .friend-pill, .pending-pill { padding:7px 16px; font-size:13px; }
+  }
+
+  @media (max-width:360px) {
+    .result-email { display:none; }
+    .add-btn, .friend-pill, .pending-pill { padding:6px 10px; font-size:11px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <div class="nav">
+    <a class="back-btn" href="/dashboard">← Back</a>
+    <h1 class="page-title">Search Results</h1>
+    <span class="count-pill <%= users.length > 0 ? 'has-results' : '' %>">
+      <%= users.length %> found
+    </span>
+  </div>
+
+  <form class="search-bar" action="/search" method="GET">
+    <div class="search-input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="11" cy="11" r="6" stroke="#4e5a7a" stroke-width="2"/>
+        <path d="M16.5 16.5L21 21" stroke="#4e5a7a" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input type="text" name="name" placeholder="Search by name…" autocomplete="off">
+    </div>
+    <button type="submit">Search</button>
+  </form>
+
+  <div class="results-card">
+
+    <% if (users.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3>No users found</h3>
+        <p>Try a different name or check the spelling</p>
+      </div>
+    <% } %>
+
+    <% users.forEach((user, i) => { %>
+      <%
+        const isFriend  = friends.some(f => f.name === user.name);
+        const isPending = Array.isArray(sentRequests) && sentRequests.includes(user.name);
+      %>
+      <div class="result-item" style="animation-delay:<%= i * 0.05 %>s">
+
+        <div class="result-avatar">
+          <% if (user.profilePic) { %>
+            <img src="<%= user.profilePic %>" alt="<%= user.name %>">
+          <% } else { %>
+            <%= user.name.charAt(0).toUpperCase() %>
+          <% } %>
+        </div>
+
+        <div class="result-info">
+          <div class="result-name"><%= user.name %></div>
+          <div class="result-email"><%= user.email %></div>
+        </div>
+
+        <% if (isFriend) { %>
+          <span class="friend-pill">✓ Friends</span>
+        <% } else if (isPending) { %>
+          <span class="pending-pill">⏳ Pending</span>
+        <% } else { %>
+          <a class="add-btn" href="/AR/<%= user.name %>">+ Add</a>
+        <% } %>
+
+      </div>
+    <% }) %>
+
+  </div>
+
+</div>
+</body>
+</html>

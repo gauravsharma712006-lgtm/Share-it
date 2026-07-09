@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign Up · Nexus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #0c0f1a;
+    --surface: #131829;
+    --card:    #1a2035;
+    --border:  #252d45;
+    --accent:  #4f8ef7;
+    --green:   #3dd68c;
+    --text:    #e8eaf6;
+    --muted:   #6b7399;
+    --error:   #f7604f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html {
+    /* Prevent font size adjustment on orientation change */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    min-height: 100dvh; /* dynamic viewport height — avoids mobile browser chrome overlap */
+    display: flex;
+    align-items: flex-start; /* align top on mobile so content isn't clipped */
+    justify-content: center;
+    padding: 24px 16px;
+    /* Safe area insets for notched/island devices */
+    padding-top: max(24px, env(safe-area-inset-top) + 16px);
+    padding-bottom: max(24px, env(safe-area-inset-bottom) + 16px);
+    padding-left: max(16px, env(safe-area-inset-left) + 16px);
+    padding-right: max(16px, env(safe-area-inset-right) + 16px);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: ''; position: fixed; top: -150px; right: -100px;
+    width: 450px; height: 450px;
+    background: radial-gradient(circle, rgba(61,214,140,.1), transparent 65%);
+    pointer-events: none;
+  }
+  body::after {
+    content: ''; position: fixed; bottom: -150px; left: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(79,142,247,.1), transparent 70%);
+    pointer-events: none;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 28px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 32px 80px rgba(0,0,0,.5);
+    animation: rise .45s cubic-bezier(.22,.68,0,1.2) both;
+    position: relative; z-index: 1;
+    /* Prevent card from being taller than the viewport */
+    margin: auto;
+  }
+
+  @media (max-width: 400px) {
+    .card { padding: 28px 20px; border-radius: 16px; }
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(24px) scale(.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Reduce motion for users who prefer it */
+  @media (prefers-reduced-motion: reduce) {
+    .card { animation: none; }
+  }
+
+  .brand { text-align: center; margin-bottom: 28px; }
+  .brand-logo {
+    font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent), #6b5bfc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block; margin-bottom: 6px;
+  }
+  .brand p { font-size: 14px; color: var(--muted); }
+
+  .alert-banner {
+    background: rgba(247,96,79,.1); border: 1px solid rgba(247,96,79,.3);
+    color: var(--error); border-radius: 10px;
+    padding: 12px 14px; font-size: 14px;
+    margin-bottom: 18px; text-align: center;
+    line-height: 1.4;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* Stack side-by-side fields on very small screens */
+  @media (max-width: 360px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 12px; font-weight: 500; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .6px; margin-bottom: 8px;
+  }
+  .field input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    /* 16px font-size prevents iOS from auto-zooming on focus */
+    padding: 14px 16px;
+    font-size: 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    /* Minimum touch target height */
+    min-height: 48px;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .field input::placeholder { color: var(--muted); }
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79,142,247,.15);
+  }
+  .field input[type="date"] {
+    color-scheme: dark;
+    /* Ensure date input renders well on iOS */
+    min-height: 48px;
+  }
+
+  .submit-btn {
+    width: 100%; margin-top: 10px;
+    /* Generous tap target */
+    padding: 16px;
+    min-height: 52px;
+    background: linear-gradient(135deg, var(--green), #4f8ef7);
+    border: none; border-radius: 12px; color: #fff;
+    font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 500;
+    cursor: pointer;
+    transition: opacity .2s, transform .1s;
+    letter-spacing: .2px;
+    /* Prevent double-tap zoom on buttons */
+    touch-action: manipulation;
+  }
+  .submit-btn:hover  { opacity: .88; }
+  .submit-btn:active { transform: scale(.98); opacity: .88; }
+
+  .divider {
+    margin: 22px 0 18px; text-align: center; position: relative;
+    color: var(--muted); font-size: 12px;
+  }
+  .divider::before, .divider::after {
+    content: ''; position: absolute; top: 50%; width: 40%; height: 1px; background: var(--border);
+  }
+  .divider::before { left: 0; } .divider::after { right: 0; }
+
+  .link-btn {
+    display: block; text-align: center; text-decoration: none;
+    color: var(--accent); font-size: 15px; font-weight: 500;
+    padding: 14px;
+    min-height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border); border-radius: 12px;
+    transition: background .2s, border-color .2s;
+    touch-action: manipulation;
+  }
+  .link-btn:hover  { background: rgba(79,142,247,.08); border-color: var(--accent); }
+  .link-btn:active { background: rgba(79,142,247,.12); }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="brand">
+    <span class="brand-logo">Nexus</span>
+    <p>Create your account</p>
+  </div>
+
+  <% if (alertMessage) { %>
+    <div class="alert-banner">⚠ <%= alertMessage %></div>
+  <% } %>
+
+  <form method="POST" action="/signup">
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" name="name" placeholder="Gaurav007" required autocomplete="name">
+      </div>
+      <div class="field">
+        <label>Date of Birth</label>
+        <input type="date" name="dob" required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Email</label>
+      <input type="email" name="email" placeholder="you@example.com" required
+             autocomplete="email" inputmode="email">
+    </div>
+
+    <div class="field">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Min. 8 characters" required
+             minlength="8" autocomplete="new-password">
+    </div>
+
+    <button class="submit-btn" type="submit">Create Account</button>
+
+  </form>
+
+  <div class="divider">or</div>
+
+  <a class="link-btn" href="/">Already have an account? Sign in</a>
+</div>
+
+</body>
+</html>

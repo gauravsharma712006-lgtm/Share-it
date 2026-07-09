@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Profile · Nexus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #0c0f1a;
+    --surface: #131829;
+    --card:    #1a2035;
+    --border:  #252d45;
+    --accent:  #4f8ef7;
+    --green:   #3dd68c;
+    --red:     #f7604f;
+    --text:    #e8eaf6;
+    --muted:   #6b7399;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; color: var(--text);
+  }
+
+  body::before {
+    content:''; position:fixed; top:-180px; left:50%; transform:translateX(-50%);
+    width:600px; height:600px;
+    background: radial-gradient(circle, rgba(79,142,247,.12), transparent 65%);
+    pointer-events:none;
+  }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 40px 36px;
+    width: 100%; max-width: 420px;
+    box-shadow: 0 32px 80px rgba(0,0,0,.5);
+    animation: rise .45s cubic-bezier(.22,.68,0,1.2) both;
+    position: relative; z-index:1;
+  }
+
+  @keyframes rise {
+    from { opacity:0; transform:translateY(30px) scale(.97); }
+    to   { opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  .header { display:flex; align-items:center; gap:14px; margin-bottom:30px; }
+
+  .back-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--muted); padding: 8px 14px; border-radius: 8px;
+    font-size: 13px; text-decoration: none;
+    transition: color .2s, border-color .2s;
+  }
+  .back-btn:hover { color:var(--text); border-color:var(--accent); }
+
+  .page-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; }
+
+  /* ── Profile picture ── */
+  .pp-section {
+    display: flex; align-items: center; gap: 18px;
+    padding: 18px 20px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; margin-bottom: 24px;
+  }
+
+  .pp-wrap {
+    position: relative; width: 64px; height: 64px;
+    flex-shrink: 0; cursor: pointer;
+  }
+
+  /* actual photo */
+  .pp-avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%; object-fit: cover; display: block;
+  }
+
+  /* letter fallback */
+  .pp-initial {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #6b5bfc);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 700; color: #fff;
+  }
+
+  /* camera overlay on hover */
+  .pp-overlay {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: rgba(0,0,0,.55);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity .2s; font-size: 18px;
+  }
+  .pp-wrap:hover .pp-overlay { opacity: 1; }
+
+  .pp-info { flex: 1; }
+  .pp-info strong { display:block; font-size:14px; font-weight:500; color:var(--text); margin-bottom:4px; font-family:'Syne',sans-serif; }
+  .pp-info p { font-size:12px; color:var(--muted); line-height:1.5; margin-bottom:10px; }
+
+  .pp-btn {
+    display: inline-block; padding: 7px 16px;
+    background: rgba(79,142,247,.12); color: var(--accent);
+    border: 1px solid rgba(79,142,247,.3); border-radius: 8px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: background .2s; font-family: 'DM Sans', sans-serif;
+  }
+  .pp-btn:hover { background: rgba(79,142,247,.22); }
+
+  /* Progress bar */
+  .pp-progress { display:none; margin-top:10px; height:3px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .pp-progress-bar { height:100%; width:0%; background:linear-gradient(90deg,var(--accent),#6b5bfc); border-radius:3px; transition:width .3s ease; }
+  .pp-progress.active { display:block; }
+
+  /* Toast */
+  .toast {
+    display:flex; align-items:center; gap:10px;
+    padding:12px 16px; border-radius:10px; font-size:13px;
+    margin-bottom:20px; animation:rise .3s ease both;
+  }
+  .toast.success { background:rgba(61,214,140,.1); border:1px solid rgba(61,214,140,.25); color:var(--green); }
+  .toast.error   { background:rgba(247,96,79,.1);  border:1px solid rgba(247,96,79,.25);  color:var(--red); }
+  .toast svg { width:16px; height:16px; fill:currentColor; flex-shrink:0; }
+
+  /* Fields */
+  .field { margin-bottom:16px; }
+  .field label { display:block; font-size:12px; font-weight:500; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin-bottom:7px; }
+  .field input { width:100%; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:13px 16px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; outline:none; transition:border-color .2s, box-shadow .2s; }
+  .field input::placeholder { color:var(--muted); }
+  .field input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,142,247,.15); }
+  .field input[type="date"] { color-scheme:dark; }
+
+  .hint { font-size:11px; color:var(--muted); margin-top:5px; padding-left:2px; }
+  .divider { height:1px; background:var(--border); margin:20px 0; }
+
+  .btn-row { display:flex; gap:10px; margin-top:4px; }
+
+  .save-btn {
+    flex:1; padding:14px;
+    background: linear-gradient(135deg, var(--accent), #6b5bfc);
+    border:none; border-radius:10px; color:#fff;
+    font-family:'DM Sans',sans-serif; font-size:15px; font-weight:500; cursor:pointer;
+    transition:opacity .2s, transform .1s;
+  }
+  .save-btn:hover  { opacity:.88; }
+  .save-btn:active { transform:scale(.98); }
+
+  .cancel-btn {
+    padding:14px 20px; background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; color:var(--muted); font-family:'DM Sans',sans-serif;
+    font-size:15px; font-weight:500; text-decoration:none; cursor:pointer;
+    transition:color .2s, border-color .2s; display:flex; align-items:center;
+  }
+  .cancel-btn:hover { color:var(--text); border-color:var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="header">
+    <a class="back-btn" href="/dashboard">← Back</a>
+    <h1 class="page-title">Edit Profile</h1>
+  </div>
+
+  <!-- Profile picture -->
+  <div class="pp-section">
+
+    <div class="pp-wrap" onclick="document.getElementById('ppInput').click()">
+      <% if (user.profilePic) { %>
+        <!-- user already has a photo -->
+        <img class="pp-avatar" id="ppPreview" src="<%= user.profilePic %>" alt="Profile picture">
+      <% } else { %>
+        <!-- no photo yet — show initial, hide img until picked -->
+        <div class="pp-initial" id="ppInitial"><%= user.name.charAt(0).toUpperCase() %></div>
+        <img class="pp-avatar" id="ppPreview" src="" alt="" style="display:none; position:absolute; inset:0;">
+      <% } %>
+      <div class="pp-overlay">📷</div>
+    </div>
+
+    <div class="pp-info">
+      <strong>Profile Photo</strong>
+      <p>JPG, PNG or WebP · Max 5 MB</p>
+      <button class="pp-btn" type="button"
+              onclick="document.getElementById('ppInput').click()">
+        Choose photo
+      </button>
+      <div class="pp-progress" id="ppProgress">
+        <div class="pp-progress-bar" id="ppBar"></div>
+      </div>
+    </div>
+
+    <!-- accepts only images, upload handled by JS fetch so it doesn't interfere with the info form -->
+    <input type="file" id="ppInput" accept="image/jpeg,image/png,image/webp"
+           style="display:none" onchange="uploadProfilePic(this.files[0])">
+  </div>
+
+  <!-- Server-side toast (profile info saved / error) -->
+  <% if (typeof alertMsg !== 'undefined' && alertMsg) { %>
+    <% if (alertType === 'success') { %>
+      <div class="toast success">
+        <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <%= alertMsg %>
+      </div>
+    <% } else { %>
+      <div class="toast error">
+        <svg viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <%= alertMsg %>
+      </div>
+    <% } %>
+  <% } %>
+
+  <!-- Profile info form — no enctype needed, photo uses its own fetch -->
+  <form action="/UpdateProfile/<%= user.name %>" method="POST">
+
+    <div class="field">
+      <label>Display Name</label>
+      <input type="text" name="Newname" value="<%= user.name %>" required
+             oninput="const el = document.getElementById('ppInitial');
+                      if(el) el.textContent = this.value.charAt(0).toUpperCase() || '?';">
+      <p class="hint">This is how others will find and see you.</p>
+    </div>
+
+    <div class="field">
+      <label>Email Address</label>
+      <input type="email" name="Newemail" value="<%= user.email %>" required>
+    </div>
+
+    <div class="field">
+      <label>Date of Birth</label>
+      <input type="date" name="Newdob" value="<%= user.dob %>">
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="btn-row">
+      <a class="cancel-btn" href="/dashboard">Cancel</a>
+      <button class="save-btn" type="submit">Save Changes</button>
+    </div>
+
+  </form>
+
+</div>
+
+<script>
+  async function uploadProfilePic(file) {
+    if (!file) return;
+
+    // Client-side size guard
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("File too large. Max 5 MB.", "error");
+      return;
+    }
+
+    // Instant local preview before the upload finishes
+    const reader = new FileReader();
+    reader.onload = e => {
+      const preview = document.getElementById("ppPreview");
+      const initial = document.getElementById("ppInitial");
+      preview.src           = e.target.result;
+      preview.style.display = "block";
+      preview.style.position = "static";
+      if (initial) initial.style.display = "none";
+    };
+    reader.readAsDataURL(file);
+
+    // Animate progress bar while waiting
+    const progress = document.getElementById("ppProgress");
+    const bar      = document.getElementById("ppBar");
+    progress.classList.add("active");
+    let w = 0;
+    const ticker = setInterval(() => {
+      if (w < 85) { w += 5; bar.style.width = w + "%"; }
+    }, 80);
+
+    try {
+      const formData = new FormData();
+      formData.append("profilePic", file); // matches uploadProfilePic.single("profilePic")
+
+      const res = await fetch("/uploadProfilePic", { method: "POST", body: formData });
+
+      clearInterval(ticker);
+      bar.style.width = "100%";
+
+      if (res.ok) {
+        setTimeout(() => progress.classList.remove("active"), 500);
+        showToast("Profile picture updated!", "success");
+      } else {
+        progress.classList.remove("active");
+        showToast("Upload failed. Try again.", "error");
+      }
+    } catch (err) {
+      clearInterval(ticker);
+      progress.classList.remove("active");
+      showToast("Network error. Try again.", "error");
+    }
+
+    // Reset so the same file can be re-selected
+    document.getElementById("ppInput").value = "";
+  }
+
+  function showToast(msg, type) {
+    document.querySelectorAll(".toast.js-toast").forEach(t => t.remove());
+
+    const icon = type === "success"
+      ? `<svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+      : `<svg viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+
+    const toast = document.createElement("div");
+    toast.className = `toast ${type} js-toast`;
+    toast.innerHTML = icon + msg;
+
+    const form = document.querySelector("form");
+    form.parentNode.insertBefore(toast, form);
+
+    setTimeout(() => toast.remove(), 4000);
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+node_modules
+.env
+.env.docker
+.git
+client/bundle.next.js
+client/bundle.final.js

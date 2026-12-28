@@ -6,6 +6,7 @@ export default function DashboardPage({
   onAccept,
   onDecline,
   onSendRequest,
+  onOpenChat,
   onLogout,
   onRemoveFriend,
 }) {
@@ -16,13 +17,13 @@ export default function DashboardPage({
 
 
       <form onSubmit={onSendRequest}>
-  <label>
-    Receiver user ID
-    <input name="receiverId" required />
-  </label>
+        <label>
+          Receiver user ID
+          <input name="receiverId" required />
+        </label>
 
-  <button type="submit">Send friend request</button>
-</form>
+        <button type="submit">Send friend request</button>
+      </form>
 
       <h2>Friend requests</h2>
 
@@ -40,43 +41,58 @@ export default function DashboardPage({
             <button type="button" onClick={() => onDecline(request.id)}>
               Decline
             </button>
+
+           
           </article>
         ))
       )}
 
-      <h2>Friends</h2>
+     <h2>Friends</h2>
 
-      {friends.length === 0 ? (
-        <p>No friends yet.</p>
-      ) : (
-        friends.map((friend) => (
-          <p key={friend.friendship_id}>
-            {friend.friend_username}
-            <button type="button" onClick={() => onRemoveFriend(friend.friend_id)}>
-              Remove
-            </button>
-          </p>
-        ))
-      )}
-
-      <h2>Outgoing requests</h2>
-
-      {sentRequests.length === 0 ? (
-  <p>No outgoing requests.</p>
+{friends.length === 0 ? (
+  <p>No friends yet.</p>
 ) : (
-  sentRequests.map((request) => (
-    <p key={request.id}>
-      Request sent to {request.receiver_username}
+  friends.map((friend) => (
+    <p key={friend.friendship_id}>
+      {friend.friend_username}
+
+      <button
+        type="button"
+        onClick={() => onOpenChat(friend.friend_id)}
+      >
+        Open chat
+      </button>
+
+      <button
+        type="button"
+        onClick={() => onRemoveFriend(friend.friend_id)}
+      >
+        Remove
+      </button>
     </p>
   ))
 )}
 
-      
-      <button type="button" onClick={onLogout}>
-        Log out
-      </button>
+        < h2 > Outgoing requests</h2>
 
-    
-    </main>
+      {
+    sentRequests.length === 0 ? (
+      <p>No outgoing requests.</p>
+    ) : (
+    sentRequests.map((request) => (
+      <p key={request.id}>
+        Request sent to {request.receiver_username}
+      </p>
+    ))
+  )
+  }
+
+
+  <button type="button" onClick={onLogout}>
+    Log out
+  </button>
+
+
+    </main >
   );
 }

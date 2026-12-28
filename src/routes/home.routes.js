@@ -33,6 +33,9 @@ router.get('/me', async (req, res) => {
 
 
 
+
+
+
 router.post('/friend-requests', async (req, res) => {
     const { receiverId } = req.body ?? {};
 
@@ -159,6 +162,9 @@ router.post('/friend-requests', async (req, res) => {
 
 
 
+
+
+
 router.patch('/friend-requests/:id/decline', async (req, res) => {
     const requestId = req.params.id;
     const token = req.cookies.token;
@@ -197,6 +203,8 @@ router.patch('/friend-requests/:id/decline', async (req, res) => {
         });
     }
 });
+
+
 
 
 
@@ -479,7 +487,119 @@ router.delete('/friends/:friendId', async (req, res) => {
     }
 });
 
+router.post('/conversations/direct', async (req, res) => {
+  const { friendId } = req.body;
+  const token = req.cookies.token;
 
+  if (!token || !friendId) {
+    return res.status(400).json({
+      error: 'Authentication and friendId are required',
+    });
+  }
+
+  const client = await pool.connect();
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    const currentUserResult = await client.query(
+      'SELECT id FROM users WHERE email = $1',
+      [decoded.email]
+    );
+
+
+    if (currentUserResult.rows.length === 0) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    const currentUserId = currentUserResult.rows[0].id;
+
+    const friendshipResult = await client.query(
+      `SELECT id
+       FROM friendships
+       WHERE (user_one_id = $1 AND user_two_id = $2)
+          OR (user_one_id = $2 AND user_two_id = $1)`,
+      [currentUserId, friendId]
+    );
+
+    if (friendshipResult.rows.length === 0) {
+      return res.status(403).json({
+        error: 'You can only message friends',
+      });
+    }
+
+    await client.query('BEGIN');
+
+    const conversationResult = await client.query(
+      `INSERT INTO conversations (type, created_by)
+       VALUES ('direct', $1)
+       RETURNING id, type, created_at`,
+      [currentUserId]
+    );
+
+    const conversation = conversationResult.rows[0];
+
+    await client.query(
+      `INSERT INTO conversation_members (conversation_id, user_id)
+       VALUES ($1, $2), ($1, $3)`,
+      [conversation.id, currentUserId, friendId]
+    );
+
+    await client.query('COMMIT');
+
+    return res.status(201).json(conversation);
+  } catch (error) {
+    await client.query('ROLLBACK');
+    console.error('Create conversation failed:', error);
+    return res.status(500).json({
+      error: 'Could not create conversation',
+    });
+  } finally {
+    client.release();
+  }
+});
+
+router.get('/conversations/:conversationId/messages', async (req, res) => {
+  const { conversationId } = req.params;
+  const token = req.cookies.token;
+
+  if (!token) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    const userResult = await pool.query(
+      'SELECT id FROM users WHERE email = $1',
+      [decoded.email]
+    );
+
+    if (userResult.rows.length === 0) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    const userId = userResult.rows[0].id;
+
+    const result = await pool.query(
+      `SELECT m.id, m.sender_id, m.content, m.created_at
+       FROM messages m
+       JOIN conversation_members cm
+         ON cm.conversation_id = m.conversation_id
+       WHERE m.conversation_id = $1
+         AND cm.user_id = $2
+       ORDER BY m.created_at ASC`,
+      [conversationId, userId]
+    );
+
+    return res.json(result.rows);
+  } catch (error) {
+    console.error('Load messages failed:', error);
+    return res.status(500).json({
+      error: 'Could not load messages',
+    });
+  }
+});
 
 
 module.exports = router

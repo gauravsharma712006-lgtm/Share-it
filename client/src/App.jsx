@@ -4,6 +4,8 @@ import SignupPage from './pages/SignupPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
+import ChatPage from './pages/ChatPage.jsx';
+import { createDirectConversation } from './api/chat.js';
 import { loginUser, logoutUser, registerUser, verifyEmail, requestPasswordReset, resetPassword } from './api/auth.js';
 
 import {
@@ -13,13 +15,14 @@ import {
     declineFriendRequest,
     sendFriendRequest,
     getSentFriendRequests
-  , removeFriend
+    , removeFriend
 } from './api/friends.js';
 
 import DashboardPage from './pages/DashboardPage.jsx';
 
 function App() {
     const [message, setMessage] = useState('');
+    const [activePage, setActivePage] = useState('dashboard');
     const [sendingReset, setSendingReset] = useState(false);
     const [sentRequests, setSentRequests] = useState([]);
 
@@ -29,6 +32,7 @@ function App() {
 
     const [friends, setFriends] = useState([]);
     const [requests, setRequests] = useState([]);
+    const [conversationId, setConversationId] = useState(null);
 
     function switchPage(nextPage) {
         setMessage('');
@@ -243,6 +247,17 @@ function App() {
 
 
 
+    async function handleOpenChat(friendId) {
+        try {
+            const conversation = await createDirectConversation(friendId);
+            setConversationId(conversation.id);
+        } catch (error) {
+            setMessage(error.message);
+        }
+    }
+
+
+
 
 
     if (window.location.pathname === '/change-password') {
@@ -258,31 +273,48 @@ function App() {
 
 
 
-    if (user) {
-        return (
-            <DashboardPage
-                user={user}
-                friends={friends}
-                requests={requests}
-                onAccept={async (id) => {
-                    await acceptFriendRequest(id);
-                    await loadDashboard();
-                }}
-                onDecline={async (id) => {
-                    await declineFriendRequest(id);
-                    await loadDashboard();
-                }}
+  if (user) {
+  if (activePage === 'chat' && conversationId) {
+    return (
+      <ChatPage
+        conversationId={conversationId}
+        onBack={() => setActivePage('dashboard')}
+      />
+    );
+  }
 
-                onSendRequest={handleSendRequest}
-                onLogout={handleLogout}
-                onRemoveFriend={async (friendId) => {
-                    await removeFriend(friendId);
-                    await loadDashboard();
-                }}
-                sentRequests={sentRequests}
-            />
-        );
-    }
+  return (
+    <DashboardPage
+      user={user}
+      friends={friends}
+      requests={requests}
+      sentRequests={sentRequests}
+      onOpenChat={async (friendId) => {
+        try {
+          const conversation = await createDirectConversation(friendId);
+          setConversationId(conversation.id);
+          setActivePage('chat');
+        } catch (error) {
+          setMessage(error.message);
+        }
+      }}
+      onAccept={async (id) => {
+        await acceptFriendRequest(id);
+        await loadDashboard();
+      }}
+      onDecline={async (id) => {
+        await declineFriendRequest(id);
+        await loadDashboard();
+      }}
+      onSendRequest={handleSendRequest}
+      onLogout={handleLogout}
+      onRemoveFriend={async (friendId) => {
+        await removeFriend(friendId);
+        await loadDashboard();
+      }}
+    />
+  );
+}
 
 
 

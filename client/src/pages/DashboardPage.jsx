@@ -11,7 +11,7 @@ export default function DashboardPage({
 }) {
   return (
     <main className="dashboard">
-      <h1>ShareIt Dashboard</h1>
+      <h1>ShareIt Dashboard ...</h1>
       <p>Signed in as {user.email}</p>
 
 

@@ -59,3 +59,8 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t shareit-api .
+
+      - name: Deploy to Render
+        if: success() && github.ref == 'refs/heads/master'
+        run: |
+          curl -X POST "${{https://api.render.com/deploy/srv-dcoikiss728c7398hkbg?key=ZAJnChCAWcg}}"

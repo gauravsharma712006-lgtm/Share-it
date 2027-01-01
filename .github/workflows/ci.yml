@@ -63,4 +63,4 @@ jobs:
       - name: Deploy to Render
         if: success() && github.ref == 'refs/heads/master'
         run: |
-          curl -X POST "${{https://api.render.com/deploy/srv-dcoikiss728c7398hkbg?key=ZAJnChCAWcg}}"
+          curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"

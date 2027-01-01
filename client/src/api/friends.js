@@ -44,3 +44,4 @@ export function getSentFriendRequests() {
 export function removeFriend(friendId) {
   return getJson(`/home/friends/${friendId}`, { method: 'DELETE' });
 }
+

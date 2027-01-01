@@ -7,6 +7,7 @@
   "type": "commonjs",
   "main": "server.js",
   "scripts": {
+    "dev": "nodemon server.js",
     "test": "node tests/health.test.js",
     "start": "node server.js"
   },
@@ -23,6 +24,7 @@
     "nodemon": "^3.1.14",
     "pg": "^8.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "ws": "^8.23.4"
   }
 }

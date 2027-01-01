@@ -1,57 +1,76 @@
 import { useEffect, useRef, useState } from 'react';
 import { getMessages } from '../api/chat';
 
-export default function ChatPage({ conversationId }) {
+export default function ChatPage({ conversationId, onBack }) {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState('');
   const socketRef = useRef(null);
+  const reconnectTimer = useRef(null);
+  const shouldReconnect = useRef(true);
 
+  useEffect(() => {
+    if (!conversationId) return undefined;
 
-
-   useEffect(() => {
-    if (!conversationId) return;
+    shouldReconnect.current = true;
 
     getMessages(conversationId)
       .then(setMessages)
-      .catch((error) => console.error(error));
+      .catch((error) => console.error('Could not load messages:', error));
 
+    function connectSocket() {
+      const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+      const socket = new WebSocket(`${protocol}://${window.location.host}`);
+      socketRef.current = socket;
 
-      
+      socket.onopen = () => console.log('WebSocket connected');
 
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
 
-        const socket = new WebSocket('ws://localhost:3000');
-        socketRef.current = socket;
+          if (data.type === 'chat:received') {
+            setMessages((current) => {
+              const alreadyExists = current.some(
+                (message) => message.id === data.message.id
+              );
 
+              return alreadyExists ? current : [...current, data.message];
+            });
+          }
+        } catch (error) {
+          console.error('Invalid WebSocket message:', error);
+        }
+      };
 
+      socket.onclose = () => {
+        if (shouldReconnect.current) {
+          reconnectTimer.current = setTimeout(connectSocket, 2000);
+        }
+      };
 
-    socket.onmessage = (event) => {
-      const data = JSON.parse(event.data);
+      socket.onerror = () => socket.close();
+    }
 
-      if (data.type === 'chat:received') {
-        setMessages((current) => [...current, data.message]);
-      }
-    };
+    connectSocket();
 
-      return () => {
-      socket.close();
+    return () => {
+      shouldReconnect.current = false;
+      clearTimeout(reconnectTimer.current);
+      socketRef.current?.close();
       socketRef.current = null;
-       };
-       }, [conversationId]);
-
-
+    };
+  }, [conversationId]);
 
   function sendMessage(event) {
+    event.preventDefault();
+    const message = text.trim();
 
-      event.preventDefault();
-
-    if (!text.trim() || socketRef.current?.readyState !== WebSocket.OPEN) {
-      return;
-    }
+    if (!message || socketRef.current?.readyState !== WebSocket.OPEN) return;
 
     socketRef.current.send(JSON.stringify({
       type: 'chat:send',
       conversationId,
-      message: text.trim(),
+      message,
     }));
 
     setText('');
@@ -59,13 +78,12 @@ export default function ChatPage({ conversationId }) {
 
   return (
     <section>
+      <button type="button" onClick={onBack}>Back to dashboard</button>
       <h2>Chat</h2>
 
       <div>
         {messages.map((message) => (
-          <p key={message.id}>
-            {message.content}
-          </p>
+          <p key={message.id}>{message.content}</p>
         ))}
       </div>
 
@@ -79,4 +97,5 @@ export default function ChatPage({ conversationId }) {
       </form>
     </section>
   );
+  
 }

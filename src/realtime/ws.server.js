@@ -7,7 +7,7 @@ const jwt = require('jsonwebtoken');
 
 
 const connectedUsers = new Map();
-
+const allSockets = new Set();
 
 
 
@@ -25,7 +25,19 @@ function getCookie(request, name) {
 
 
 
+function broadcastPresence(email, status) {
+    const message = JSON.stringify({
+        type: 'presence:update',
+        email,
+        status,
+    });
 
+    for (const socket of allSockets) {
+        if (socket.readyState === 1) {
+            socket.send(message);
+        }
+    }
+}
 
 function attachWebSocketServer(httpServer) {
 
@@ -45,6 +57,7 @@ function attachWebSocketServer(httpServer) {
         try {
 
             const user = jwt.verify(token, process.env.JWT_SECRET);
+            allSockets.add(socket);
 
             socket.user = user;
 
@@ -175,6 +188,9 @@ function attachWebSocketServer(httpServer) {
         socket.on('close', () => {
             const userSockets = connectedUsers.get(email);
 
+            allSockets.delete(socket);
+            broadcastPresence(email, 'offline');
+
             if (userSockets) {
                 userSockets.delete(socket);
 
@@ -186,6 +202,7 @@ function attachWebSocketServer(httpServer) {
             console.log('WebSocket user disconnected:', email);
         });
     });
+    
 
     return wss;
 }
